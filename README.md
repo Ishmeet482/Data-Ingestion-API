@@ -42,6 +42,52 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 | `/upload/users` | POST | Upload user master CSV |
 | `/upload/mappings` | POST | Upload store-user mapping CSV |
 
+## Example Usage with curl
+
+```bash
+# Upload stores
+curl -X POST "http://localhost:8000/upload/stores" \
+  -H "Content-Type: multipart/form-data" \
+  -F "file=@test_data/stores_master.csv"
+
+# Upload users
+curl -X POST "http://localhost:8000/upload/users" \
+  -H "Content-Type: multipart/form-data" \
+  -F "file=@test_data/users_master.csv"
+
+# Upload mappings
+curl -X POST "http://localhost:8000/upload/mappings" \
+  -H "Content-Type: multipart/form-data" \
+  -F "file=@test_data/store_user_mapping.csv"
+```
+
+## Response Format
+
+```json
+{
+  "status": "partial_success",
+  "total_rows": 100,
+  "successful": 92,
+  "failed": 8,
+  "errors": [
+    {
+      "row": 17,
+      "column": "latitude",
+      "value": "invalid_lat",
+      "reason": "Field 'latitude' must be a valid number"
+    },
+    {
+      "row": 25,
+      "column": "store_id",
+      "value": "ST001",
+      "reason": "Duplicate store_id: 'ST001' already exists"
+    }
+  ],
+  "processing_time_seconds": 1.23,
+  "warning": null
+}
+```
+
 ## Upload Order
 
 **Important**: Files must be uploaded in this order:
@@ -92,49 +138,5 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 | date | No | YYYY-MM-DD format |
 | is_active | No | Boolean |
 
-## Example Usage with curl
 
-```bash
-# Upload stores
-curl -X POST "http://localhost:8000/upload/stores" \
-  -H "Content-Type: multipart/form-data" \
-  -F "file=@test_data/stores_master.csv"
-
-# Upload users
-curl -X POST "http://localhost:8000/upload/users" \
-  -H "Content-Type: multipart/form-data" \
-  -F "file=@test_data/users_master.csv"
-
-# Upload mappings
-curl -X POST "http://localhost:8000/upload/mappings" \
-  -H "Content-Type: multipart/form-data" \
-  -F "file=@test_data/store_user_mapping.csv"
-```
-
-## Response Format
-
-```json
-{
-  "status": "partial_success",
-  "total_rows": 100,
-  "successful": 92,
-  "failed": 8,
-  "errors": [
-    {
-      "row": 17,
-      "column": "latitude",
-      "value": "invalid_lat",
-      "reason": "Field 'latitude' must be a valid number"
-    },
-    {
-      "row": 25,
-      "column": "store_id",
-      "value": "ST001",
-      "reason": "Duplicate store_id: 'ST001' already exists"
-    }
-  ],
-  "processing_time_seconds": 1.23,
-  "warning": null
-}
-```
 
